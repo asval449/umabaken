@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>競馬BETゲーム</title>
+<style>
+:root{color-scheme:light;--bg:#f4f0e2;--pn:#fff;--ln:#ddd5b8;--g:#2f7d4f;--gold:#c9a227;--tx:#2b2b2b;--dim:#7a7766;--ok:#1f9d55;--ng:#d6453d;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Hiragino Sans",sans-serif}
+#app{max-width:560px;margin:0 auto;padding:10px}
+h1{font-size:18px;margin:4px 0 8px;color:var(--g);text-align:center;letter-spacing:2px}
+.top{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:6px;text-align:center}
+.box small{display:block;color:var(--dim);font-size:10px}.box b{font-size:15px;color:var(--g)}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px;margin-bottom:8px}
+.ttl{background:var(--g);color:#fff;border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.ttl b{font-size:16px}.gi{background:#fff;color:var(--g);border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;margin-right:6px}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;color:var(--dim);font-weight:400;padding:2px}
+td{padding:4px 2px;border-bottom:1px solid #eee;font-size:13px;text-align:center}
+tr.h{cursor:pointer}tr.h.sel td{background:#d9f2e0}
+.nb{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:5px;font-weight:700;font-size:15px;border:1px solid #0003}
+.nm{text-align:left;font-weight:700;font-size:14px}.nm small{display:block;font-weight:400;color:var(--dim);font-size:10px}
+.od{display:inline-block;min-width:50px;padding:3px 4px;border-radius:4px;background:linear-gradient(#fff27a,#ffd400);font-weight:700;border:1px solid #c9a20055}
+.ls{white-space:nowrap;line-height:1}.ls i{font-style:normal;font-size:10px;color:#ccc}.ls i.on{color:#e6b800}.ls small{display:block;font-size:12px;color:var(--tx);margin-top:2px}.up{color:#d6453d}.dn{color:#2f6fd0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.btn{flex:1 0 auto;min-width:56px;padding:10px 6px;border-radius:8px;border:2px solid var(--ln);background:#fff;color:var(--tx);font-size:14px;cursor:pointer}
+.btn.on{border-color:var(--g);background:var(--g);color:#fff;font-weight:700}
+.btn.sm{flex:none;white-space:nowrap;font-size:14px;font-weight:700;padding:8px 14px;min-width:0}
+.bet{width:100%;padding:14px;font-size:17px;font-weight:700;border-radius:10px;border:none;background:var(--gold);color:#fff;cursor:pointer}
+.go{width:100%;padding:18px;font-size:20px;font-weight:700;border-radius:12px;border:none;background:linear-gradient(#e8483f,#b8261f);color:#fff;cursor:pointer;letter-spacing:4px}
+button:disabled{background:#ccc;color:#888;cursor:not-allowed}
+.lbl{font-size:12px;color:var(--dim);margin:6px 0 2px}
+.tk{font-size:13px;padding:5px 0;border-bottom:1px dashed var(--ln);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.hit{color:var(--ok)}.miss{color:var(--ng)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#333;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:9}
+#trk{position:relative;height:340px;border-radius:10px;overflow:hidden;background:linear-gradient(#2f7a49,#2a6b41);border:1px solid #1d4d2e}
+#trk:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff22}
+#goal{position:absolute;top:0;bottom:0;left:93%;width:6px;background:repeating-linear-gradient(#fff 0 8px,#d6453d 8px 16px)}
+.hs{position:absolute;width:24px;height:24px;line-height:24px;margin:-12px 0 0 -12px;border-radius:50%;text-align:center;font-weight:700;font-size:12px;border:1px solid #0005}
+#lead{position:absolute;background:#d6453d;color:#fff;border-radius:14px;padding:3px 10px;font-weight:700;font-size:12px;white-space:nowrap;transform:translate(-100%,-170%);z-index:3}
+#tag{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;border-radius:5px;padding:4px 8px;font-size:12px}
+.rk{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;font-weight:700;border-radius:6px;background:#eee}
+.rk.r1{background:#d6453d;color:#fff;border-radius:50%}.rk.r2{border:3px solid var(--gold);background:#fff;border-radius:50%;line-height:24px}.rk.r3{border:3px solid var(--g);background:#fff;border-radius:50%;line-height:24px}
+.bd{border:2px solid #555;border-radius:6px;overflow:hidden;background:#fff}.bcols{display:flex;border-bottom:1px solid #999}.bcol{flex:1;min-width:0}.bcol+.bcol{border-left:1px solid #999}.bcol .bb:last-child{border-bottom:0}
+.bb{display:flex;border-bottom:1px solid #999}.bd>.bb:last-child{border-bottom:0}.bl{width:58px;flex:none;background:#e6e6de;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;border-right:1px solid #999}.bc{flex:1;min-width:0}.br{display:flex;justify-content:space-between;gap:6px;padding:6px 8px;font-size:14px;border-bottom:1px solid #eee}.br:last-child{border-bottom:0}.br b{font-variant-numeric:tabular-nums}
+@media (orientation:landscape) and (min-width:640px){#app{max-width:1100px}#app.buy,#app.result{display:grid;grid-template-columns:1.15fr 1fr;gap:0 10px;align-items:start}#app.buy>*,#app.result>*{grid-column:2}#app.buy>h1,#app.buy>.top,#app.result>h1,#app.result>.top{grid-column:1/-1}#app.buy>.main,#app.result>.main{grid-column:1;grid-row:3/span 12}#trk{height:min(340px,62vh)}}
+</style></head><body><div id="app"></div>
+<script>
+const T={win:['単勝',1,0],place:['複勝',1,0],quin:['馬連',2,0],wide:['ワイド',2,0],exa:['馬単',2,1],trio:['3連複',3,0],tri:['3連単',3,1]};
+const WC=['#fff','#222','#e0393e','#2f6fd0','#f2c200','#2e9e5b','#f08a24','#f06fa8'],WT=['#333','#fff','#fff','#fff','#333','#fff','#fff','#fff'];
+const FR=N=>{const c=Array(8).fill(N<=8?0:1);if(N<=8)for(let i=0;i<N;i++)c[i]=1;else for(let e=0;e<N-8;e++)c[7-(e%8)]++;const f=[];c.forEach((k,i)=>{for(let j=0;j<k;j++)f.push(i)});return f};
+let COL=[],TXT=[];
+const CND=[['⬆',1.2,'up'],['↗',1.08,'up'],['→',1,''],['↘',.93,'dn'],['⬇',.85,'dn']];
+const NM=[['フェルマータ',0],['アッチェレランド',2],['ドサイドン',3],['モダンガール',1],['ケンコウホウシ',0],['マーストリヒト',1],['デクレッシェンドラヴ',2],['ペレストロイカ',2],['グラスノスチ',2],['ゲッカビジン',1],['アオクハルカ',2],['カワイイノススメ',1],['オウカランマン',3],['シュガーメルト',3],['ハナムスビ',0],['ツクヨミクラゲ',0],['アタラヨハナビ',2],['フルーツパンチ',1],['サヨシグレ',2],['アウォーク',3],['ツキマカセ',2],['スケイプゴート',1],['バアドケージ',2],['リブウト',1],['アイシイ',3],['アポステリオリ',0],['ヒカルバクソウオー',0],['ウィッシュソング',0],['ダンスホール',1],['プライマリー',2],['ユニゾン',1]];
+const JK=['小牧太','松若','藤岡佑','ルメール','デムーロ','柴田善','和田','石橋脩','内田博','岩田康','武豊','池添','川田','福永','戸崎','横山典','坂井','浜中'];
+const RN=['天皇賞(春)','有馬記念','宝塚記念','ジャパンC','菊花賞','安田記念'];
+let S,sel=[],type='win',unit=100,msg='',raf=0;
+let mode='n',ax=[],pt=[],fm=[[],[],[]],fc=0,pos=0,tg='ax';
+const MD=[['n','通常'],['b','BOX'],['f','流し'],['m','フォーメーション']];
+let help=false;
+function helpHTML(){const hd=t=>`<div style='margin:8px 0 2px;font-weight:700;color:#2f7d4f;border-bottom:1px solid #ddd5b8'>${t}</div>`,d=(t,x)=>`<div style='margin:6px 0'><b>${t}</b><br><span style='font-size:13px'>${x}</span></div>`;return`<div style='background:#f3f8ee;border:1px solid #ddd5b8;border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px'>`+hd('馬券の種類')+d('単勝','1着になる馬を1頭当てます。')+d('複勝','3着以内に入る馬を1頭当てます。単勝より当たりやすいが、配当は低めです。')+d('馬連','1着と2着になる2頭を、順番は問わず当てます。')+d('ワイド','3着以内に入る2頭を、順番は問わず当てます。')+d('馬単','1着と2着の2頭を、着順どおりに当てます。')+d('3連複','1〜3着の3頭を、順番は問わず当てます。')+d('3連単','1〜3着の3頭を、着順どおりに当てます。最も難しく、配当も最も高くなります。')+hd('買い方')+d('通常','選んだ馬の馬券を1点だけ買います。馬単・3連単は、馬をタップした順が着順になります。')+d('BOX','選んだ馬の組み合わせを全部買います。例：3連複で4頭なら4点、馬単で3頭なら6点（並び順も別々に数えます）。')+d('流し','軸の馬と相手の馬を選び、軸と相手の組み合わせを全部買います。例：馬連で軸3、相手1・5・7なら3点。馬単・3連単は、軸の着順（1〜3着）かマルチ（どの着順でも）を選びます。')+d('フォーメーション','1着・2着（3着）の列ごとに馬を選び、各列から1頭ずつ選んだ組み合わせを全部買います。例：3連単で1着=1、2着=2・3、3着=2・3・4なら4点。')+d('点数と金額','1点ごとにBET額がかかります。合計＝点数×BET額です。単勝・複勝は通常のみです。')+d('購入しない場合','「購入せず観戦」でレースだけ見られます（連続的中は変わりません）。「見送り」で買わずに次のレースへ進めます。購入済みの馬券があれば返金されます。')+`</div>`}
+function skip(){S.money+=S.r.bets.reduce((a,b)=>a+b.amt,0);S.r.bets=[];next()}
+function board(r){const o=r.res.order,top=o.slice(0,3),od=(t,s)=>Math.floor(oddsOf(r,t,s)*100),s2=(a,b)=>[a,b].sort((x,y)=>x-y),s3=a=>[...a].sort((x,y)=>x-y),row=(k,v)=>`<div class='br'><span>${k}</span><b>${fmt(v)}円</b></div>`,blk=(t,x)=>`<div class='bb'><div class='bl'>${t}</div><div class='bc'>${x}</div></div>`;
+const q=s2(o[0],o[1]),t3=s3(top);
+return`<div class='bd'><div class='bcols'><div class='bcol'>${blk('単勝',row(o[0],od('win',[o[0]])))}${blk('複勝',top.map(n=>row(n,od('place',[n]))).join(''))}</div><div class='bcol'>${blk('ワイド',[[o[0],o[1]],[o[0],o[2]],[o[1],o[2]]].map(p=>{const s=s2(...p);return row(s.join('-'),od('wide',s))}).join(''))}</div></div>${blk('馬連',row(q.join('-'),od('quin',q)))}${blk('馬単',row(o[0]+'-'+o[1],od('exa',[o[0],o[1]])))}${blk('3連複',row(t3.join('-'),od('trio',t3)))}${blk('3連単',row(top.join('-'),od('tri',top)))}</div>`}
+function clr(r=true){sel=[];ax=[];pt=[];fm=[[],[],[]];if(r)render()}
+function setMode(m){mode=m;clr(false);pos=0;tg='ax';fc=0;render()}
+function grp(bs){const m=new Map();bs.forEach((b,i)=>{const k=b.g||('s'+i);if(!m.has(k))m.set(k,{gd:b.gd||T[b.type][0],items:[]});m.get(k).items.push(b)});return[...m.values()]}
+function tag(n){const need=T[type][1];if(mode=='n'||need<2){const i=sel.indexOf(n);return i<0?'':(T[type][2]&&need>1?(i+1)+'着':'●')}if(mode=='b')return sel.includes(n)?'●':'';if(mode=='f')return ax[0]==n?'軸':pt.includes(n)?'相手':'';const c=fm.slice(0,need).map((a,i)=>a.includes(n)?i+1:'').join('');return c?'列'+c:''}
+function combos(){const [,need,ord]=T[type],out=[],seen=new Set(),add=s=>{const v=ord?s:[...s].sort((a,b)=>a-b),k=v.join();if(!seen.has(k)){seen.add(k);out.push(v)}};
+if(mode=='n'||need<2){if(sel.length==need)add(sel);return out}
+if(mode=='b'){const rec=c=>{if(c.length==need)return add(c);for(const x of sel)if(!c.includes(x))rec([...c,x])};if(sel.length>=need)rec([]);return out}
+if(mode=='f'){if(!ax.length)return out;const a=ax[0],rec=c=>{if(c.length==need-1){const ps=ord?(pos<0?[...Array(need).keys()]:[Math.min(pos,need-1)]):[0];for(const p of ps){const s=[...c];s.splice(p,0,a);add(s)}return}for(const x of pt)if(!c.includes(x))rec([...c,x])};rec([]);return out}
+const cols=fm.slice(0,need);if(cols.some(c=>!c.length))return out;const rec=c=>{if(c.length==need)return add(c);for(const x of cols[c.length])if(!c.includes(x))rec([...c,x])};rec([]);return out}
+function modeUI(){const need=T[type][1],ord=T[type][2];if(need<2)return'';const b=(on,fn,t)=>`<button class="btn ${on?'on':''}" onclick="${fn}">${t}</button>`;let h=`<div class="lbl">買い方</div><div class="btns">${MD.map(m=>b(mode==m[0],`setMode('${m[0]}')`,m[1])).join('')}</div>`;if(mode=='f'){h+=`<div class="btns">${b(tg=='ax',"tg='ax';render()",'軸を選ぶ')}${b(tg=='pt',"tg='pt';render()",'相手を選ぶ')}</div>`;if(ord)h+=`<div class="btns">${(need==2?[[0,'軸1着'],[1,'軸2着'],[-1,'マルチ']]:[[0,'軸1着'],[1,'軸2着'],[2,'軸3着'],[-1,'マルチ']]).map(p=>b(pos==p[0],`pos=${p[0]};render()`,p[1])).join('')}</div>`}if(mode=='m')h+=`<div class="btns">${Array.from({length:need},(_,i)=>b(fc==i,`fc=${i};render()`,(ord?(i+1)+'着':(i+1)+'列目')+' '+fm[i].join(','))).join('')}</div>`;if(mode=='b')h+=`<div class="lbl">${need}頭以上を選択（全組合せを購入）</div>`;return h}
+const fmt=n=>Math.round(n).toLocaleString(),rnd=a=>[...a].sort(()=>Math.random()-.5);
+const sname=(t,s)=>s.join(T[t][2]?'→':'-');
+function perms(h){const W=h.reduce((a,x)=>a+x.w,0),p=[];
+  for(const a of h)for(const b of h){if(b===a)continue;for(const c of h){if(c===a||c===b)continue;p.push([a.n,b.n,c.n,(a.w/W)*(b.w/(W-a.w))*(c.w/(W-a.w-b.w))])}}return p}
+function match(t,s,o){
+  if(t=='win')return o[0]==s[0];if(t=='place')return o.includes(s[0]);
+  if(t=='quin')return s.every(x=>o.slice(0,2).includes(x));if(t=='wide'||t=='trio')return s.every(x=>o.includes(x));
+  if(t=='exa')return s[0]==o[0]&&s[1]==o[1];return s[0]==o[0]&&s[1]==o[1]&&s[2]==o[2]}
+function oddsOf(r,t,s){const p=r.perms.reduce((a,q)=>match(t,s,q)?a+q[3]:a,0);return Math.min(9999.9,Math.max(1.1,Math.floor(0.8/p*10)/10))}
+function mkRace(no,sv){
+  let h,name;
+  if(sv){h=sv.h;name=sv.name}else{
+    const N=5+Math.floor(Math.random()*(Math.min(18,NM.length)-4)),nm=rnd(NM).slice(0,N),jk=rnd(JK),rk=rnd([...Array(N).keys()]),lsA=nm.map(x=>x[1]),t=Math.max(-1,Math.min(1,(lsA.filter(v=>v<2).length-N/2)/(N/4)));name=RN[Math.floor(Math.random()*RN.length)];
+    h=Array.from({length:N},(_,i)=>{const ci=Math.floor(Math.random()*5);return{n:i+1,name:nm[i][0],jk:jk[i],sx:Math.random()<.7?'牡':'牝',ag:3+Math.floor(Math.random()*5),ci,ls:lsA[i],w:Math.max(.3,(rk[i]==0?48:rk[i]<3?13.5:rk[i]<6?16/3:rk[i]<9?8/3:3/(N-9))+[3,1.5,0,-2.5,-5][ci]+(lsA[i]<2?(t>0?-7*t:-3*t):(t>0?3*t:7*t)))}});
+    [...h].sort((a,b)=>b.w-a.w).forEach((x,i)=>x.pop=i+1)}
+  h.forEach(x=>{if(x.ls==null)x.ls=Math.floor(Math.random()*4)});{const f=FR(h.length);COL=f.map(i=>WC[i]);TXT=f.map(i=>WT[i])}const r={no,name,h,perms:perms(h),bets:sv?sv.bets:[],res:sv?sv.res:null};
+  h.forEach(x=>{x.wo=oddsOf(r,'win',[x.n]);x.po=oddsOf(r,'place',[x.n])});return r}
+function load(){let d={};try{d=JSON.parse(localStorage.getItem('keibaBet2')||'{}')}catch(e){}
+  S={money:d.money??10000,prize:d.prize||0,streak:d.streak||0,hist:d.hist||[],cnt:d.r?d.r.no:1,screen:d.screen=='race'?'result':(d.screen||'buy')};
+  unit=d.unit||100;type=d.type||'win';S.r=mkRace(S.cnt,d.r)}
+function save(){try{localStorage.setItem('keibaBet2',JSON.stringify({money:S.money,prize:S.prize,streak:S.streak,hist:S.hist.slice(-30),unit,type,screen:S.screen,r:{no:S.r.no,name:S.r.name,h:S.r.h,bets:S.r.bets,res:S.r.res}}))}catch(e){}}
+function toast(m){msg=m;render();setTimeout(()=>{msg='';if(S.screen=='buy')render()},1500)}
+function pick(n){const need=T[type][1],L=a=>{const i=a.indexOf(n);i>=0?a.splice(i,1):a.push(n)};if(mode=='n'||need<2){const i=sel.indexOf(n);if(i>=0)sel.splice(i,1);else if(sel.length<need)sel.push(n);else return toast('選択数の上限です')}else if(mode=='b')L(sel);else if(mode=='f'){if(tg=='ax'){ax=ax[0]==n?[]:[n];pt=pt.filter(x=>x!=n)}else if(n!=ax[0])L(pt)}else L(fm[fc]);render()}
+function setType(t){type=t;clr(false);if(T[t][1]<2)mode='n';save();render()}
+function setUnit(u){unit=u;save();render()}
+function bet(){const r=S.r,cb=combos();if(!cb.length)return toast('馬を選択してください');if(cb.length*unit>S.money)return toast('所持金が不足しています');const g=Date.now(),gd=T[type][0]+' '+MD.find(m=>m[0]==(T[type][1]>1?mode:'n'))[1]+' '+cb.length+'点';
+  cb.forEach(s=>r.bets.push({type,sel:s,amt:unit,odds:oddsOf(r,type,s),g,gd}));S.money-=unit*cb.length;clr(false);save();render()}
+function undo(){const bs=S.r.bets,g=bs.length&&bs[bs.length-1].g;while(bs.length&&bs[bs.length-1].g==g)S.money+=bs.pop().amt;save();render()}
+function settle(){const r=S.r,pool=[...r.h],order=[];
+  while(pool.length){const W=pool.reduce((a,x)=>a+x.w,0);let t=Math.random()*W,i=0;while(i<pool.length-1&&(t-=pool[i].w)>0)i++;order.push(pool.splice(i,1)[0].n)}
+  const top=order.slice(0,3);let pay=0,stake=0,bonus=0,high=false;
+  const tk=r.bets.map(b=>{const hit=match(b.type,b.sel,top);stake+=b.amt;const p=hit?Math.floor(b.amt*b.odds):0;pay+=p;if(hit&&b.odds>=50)high=true;return{...b,hit,p}});
+  if(tk.length){if(tk.some(x=>x.hit)){S.streak++;if(S.streak>=2)bonus+=300*S.streak}else S.streak=0}if(high)bonus+=1000;
+  S.money+=pay+bonus;S.prize+=pay+bonus;r.res={order,tk,pay,stake,bonus};r.bets=[];
+  if(tk.length)S.hist.push({no:r.no,stake,pay,bonus})}
+function start(){settle();S.screen='race';save();render();run()}
+function run(){const ord=S.r.res.order,Tn=ord.map((n,i)=>1+i*.03),ph=ord.map(()=>Math.random()*6),t0=performance.now(),D=9000;let done=0;
+  const f=now=>{const t=(now-t0)/D;let lead=0,ln=0;
+    ord.forEach((n,i)=>{const x=Math.min(1,t/Tn[i]),p=Math.max(0,x+0.07*Math.sin(t*9+ph[i])*(1-x)*(x>0?1:0)+[.07,.035,-.025,-.06][S.r.h[n-1].ls??2]*Math.sin(Math.PI*x));
+      const e=document.getElementById('h'+n);if(!e)return;e.style.left=(38+p*52)+'%';if(p>lead){lead=p;ln=n}});
+    const L=document.getElementById('lead');if(L&&ln){const h=S.r.h[ln-1];L.textContent=ln+' '+h.name;L.style.left=(38+lead*52)+'%';L.style.top=((ln-.5)/S.r.h.length*100)+'%'}
+    const g=document.getElementById('tag');if(g&&lead>=1)g.textContent='ゴール！';
+    if(t>Tn[2]+.03){if(!done){done=1;setTimeout(()=>{if(S.screen=='race')toResult()},900)}return}
+    raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function toResult(){cancelAnimationFrame(raf);S.screen='result';save();render()}
+function next(){S.r=mkRace(++S.cnt);S.screen='buy';sel=[];save();render()}
+let rc=0;function resetAll(){if(++rc<2){toast('もう一度押すとリセット');setTimeout(()=>rc=0,3000);return}rc=0;try{localStorage.removeItem('keibaBet2')}catch(e){}load();sel=[];render()}
+const head=()=>`<h1>🏇 競馬BETゲーム</h1><div class="top"><div class="box"><small>所持金</small><b>${fmt(S.money)}</b></div><div class="box"><small>累計獲得賞金</small><b>${fmt(S.prize)}</b></div><div class="box"><small>連続的中</small><b>${S.streak}</b></div></div>`;
+const ttl=r=>`<div class="ttl"><span><span class="gi">GI</span><b>${r.name}</b></span><span>第${r.no}競走</span></div>`;
+function render(){const r=S.r;let h=head();
+  if(S.screen=='buy'){
+    const need=T[type][1],cb=combos(),ready=cb.length>0,tot=r.bets.reduce((a,b)=>a+b.amt,0);
+    const pv=cb.length==1?oddsOf(r,type,cb[0]):null;
+    h+=`<div class="card main">${ttl(r)}<table><tr><th>馬番</th><th style="text-align:left">馬名</th><th>脚質/性齢</th><th>調子</th><th>騎手</th><th>人気/単勝</th></tr>
+    ${r.h.map(x=>{const tg2=tag(x.n),c=CND[x.ci];return`<tr class="h ${tg2?'sel':''}" onclick="pick(${x.n})"><td><span class="nb" style="background:${COL[x.n-1]};color:${TXT[x.n-1]}">${x.n}</span></td><td class="nm">${x.name}${tg2?` <span style="color:var(--g)">${tg2}</span>`:''}</td><td class="ls">${[0,1,2,3].map(k=>`<i class="${k==(x.ls??2)?'on':''}">◀</i>`).join('')}<small>${x.sx}${x.ag}</small></td><td class="${c[2]}">${c[0]}</td><td>${x.jk}</td><td><small>${x.pop}/</small><span class="od">${x.wo.toFixed(1)}</span></td></tr>`}).join('')}</table></div>
+    <div class="card"><div class="lbl" style="display:flex;justify-content:space-between;align-items:center">馬券種類・買い方<button class="btn sm" onclick="help=!help;render()">${help?'✕ 閉じる':'？ HELP'}</button></div>${help?helpHTML():''}<div class="btns">${Object.entries(T).map(([k,v])=>`<button class="btn ${type==k?'on':''}" onclick="setType('${k}')">${v[0]}</button>`).join('')}</div>
+    <div class="lbl">BET単位</div><div class="btns">${[100,500,1000,5000,10000].map(u=>`<button class="btn ${unit==u?'on':''}" onclick="setUnit(${u})">${fmt(u)}</button>`).join('')}</div>
+    <div class="lbl">BET額 自由設定（100円単位）</div><div class="btns" style="align-items:center"><button class="btn" onclick="setUnit(Math.max(100,unit-100))">−100</button><input type="number" min="100" step="100" value="${unit}" onchange="setUnit(Math.max(100,Math.round(this.value/100)*100||100))" style="flex:2;min-width:90px;padding:10px;font-size:16px;border:2px solid var(--ln);border-radius:8px;text-align:center"><button class="btn" onclick="setUnit(unit+100)">+100</button></div>${modeUI()}<div class="lbl">購入内容</div><div style="padding:6px 0;font-size:14px">${T[type][0]}　${MD.find(m=>m[0]==(need>1?mode:'n'))[1]}　<b>${cb.length}点</b> × ${fmt(unit)} = <b>${fmt(cb.length*unit)}円</b>${pv?`　オッズ <b>${pv.toFixed(1)}</b>`:''}</div>
+    <div class="btns"><button class="btn" onclick="clr()">CLEAR</button></div>
+    <button class="bet" onclick="bet()" ${ready&&cb.length*unit<=S.money?'':'disabled'}>BET確定</button></div>
+    <div class="card"><div class="row lbl">購入済み馬券（合計 ${fmt(tot)}）</div>${grp(r.bets).map(g=>`<div class="tk"><span>${g.gd}${g.items.length==1?' '+sname(g.items[0].type,g.items[0].sel)+'（'+g.items[0].odds.toFixed(1)+'倍）':''}</span><span>${fmt(g.items.length*g.items[0].amt)}</span></div>`).join('')||'<div style="font-size:12px;color:var(--dim)">なし</div>'}
+    ${r.bets.length?'<div class="btns"><button class="btn sm" onclick="undo()">最後の1枚を取消</button></div>':''}</div>
+    <button class="go" onclick="start()">${r.bets.length?'出 走':'購入せず観戦'}</button><button class="btn" style="width:100%;margin-top:8px" onclick="skip()">見送り（このレースは飛ばす）</button>
+    <div class="btns"><button class="btn" onclick="resetAll()">RESET DATA</button></div>`;
+  }else if(S.screen=='race'){
+    h+=`<div class="card">${ttl(r)}<div id="trk"><div id="goal"></div>${r.h.map(x=>`<div class="hs" id="h${x.n}" style="left:38%;top:${(x.n-.5)/r.h.length*100}%;width:${Math.min(24,300/r.h.length)}px;height:${Math.min(24,300/r.h.length)}px;line-height:${Math.min(24,300/r.h.length)}px;margin:-${Math.min(12,150/r.h.length)}px 0 0 -${Math.min(12,150/r.h.length)}px;font-size:${r.h.length>14?9:12}px;background:${COL[x.n-1]};color:${TXT[x.n-1]}">${x.n}</div>`).join('')}<div id="lead"></div><div id="tag">レース中</div></div>
+    <div class="btns"><button class="btn sm" onclick="toResult()">SKIP</button></div></div>`;
+  }else{
+    const x=r.res;
+    h+=`<div class="card main">${ttl(r)}<div class="lbl">確定着順</div><table>${x.order.map((n,i)=>{const o=r.h[n-1];return`<tr><td><span class="rk ${i<3?'r'+(i+1):''}">${i+1}</span></td><td><span class="nb" style="background:${COL[n-1]};color:${TXT[n-1]}">${n}</span></td><td class="nm">${o.name}<small>${o.jk}</small></td></tr>`}).join('')}</table></div>
+    <div class="card"><div class="lbl">払戻金（100円あたり）</div>${board(r)}</div>
+    <div class="card"><div class="lbl">購入馬券の結果</div>${grp(x.tk).map(g=>{const hs=g.items.filter(t=>t.hit),p=hs.reduce((a,t)=>a+t.p,0);return`<div class="tk"><span>${g.gd}（${fmt(g.items.length*g.items[0].amt)}）${hs.map(t=>`<br><small>的中 ${sname(t.type,t.sel)}（${t.odds.toFixed(1)}倍）</small>`).join('')}</span><span class="${hs.length?'hit':'miss'}">${hs.length?'的中 +'+fmt(p):'不的中'}</span></div>`}).join('')}
+    <div class="tk"><span>BET金額合計</span><span>${fmt(x.stake)}</span></div><div class="tk"><span>払戻金額</span><span>${fmt(x.pay)}</span></div><div class="tk"><span>ボーナス賞金</span><span>${fmt(x.bonus)}</span></div>
+    <div class="tk"><b>今回の収支</b><b class="${x.pay+x.bonus-x.stake>=0?'hit':'miss'}">${fmt(x.pay+x.bonus-x.stake)}</b></div><div class="tk"><span>現在の所持金</span><span>${fmt(S.money)}</span></div></div>
+    <button class="go" style="background:var(--g)" onclick="next()">次のレースへ</button>`}
+  document.getElementById('app').className=S.screen;document.getElementById('app').innerHTML=h+(msg?`<div class="toast">${msg}</div>`:'')}
+load();render();if(S.screen=='race')run();
+</script></body></html>
